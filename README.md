@@ -14,6 +14,8 @@ Try it: fonrei.github.io/hector-the-manager/
 - Collect presets from `.syx` files or read them straight from the synth (one preset or the full bank of 32).
 - Arrange the Active Bank (the synth's 32 programs) and keep everything else in a Library.
 - Edit presets, preview them, and write them back to the synth. Every write is read back and checked.
+- Set the FM mode, FM depth and effect added by firmware 3.0, with drawings of the waveforms, envelopes, filter and LFOs.
+- Watch how the vector mix moves during a note, without sound.
 - Export single presets or whole banks as `.syx` files.
 
 **Pattern Manager**
@@ -27,7 +29,7 @@ Try it: fonrei.github.io/hector-the-manager/
 ## Requirements
 
 - **Chrome or Edge** on a computer (or Chrome on Android). Firefox and Safari are not supported: they lack the Web MIDI features Hector needs.
-- A **Behringer Pro VS Mini**, connected by USB. Tested with firmware 2.0.0.
+- A **Behringer Pro VS Mini**, connected by USB. Tested with firmware 3.0.0.
 - To send anything to the synth, turn on **SysEx Receive Listening** in its settings. Hector checks it for you and tells you if it is off.
 
 ## Before you start
@@ -57,7 +59,7 @@ Ideas, bugs, questions: open an [issue](../../issues). Every message is welcome.
 
 Hector is a single self-contained HTML file. Its Content Security Policy allows only the page's own script, identified by its SHA-256 hash: if you edit the script, run `python3 tests/update_csp.py index.html`, or the page will not start.
 
-The `tests` folder contains an automated test suite (42 tests) that drives Hector in Chrome against a simulated Pro VS Mini. See `tests/README.fr.md` (in French) for details:
+The `tests` folder contains an automated test suite (55 tests) that drives Hector in Chrome against a simulated Pro VS Mini. See `tests/README.fr.md` (in French) for details:
 
 ```
 python3 -m pip install pytest playwright

@@ -460,3 +460,165 @@ def test_app_works_when_storage_is_refused(browser, hector_path, script_runs):
     assert page.evaluate("()=>typeof vpAlert==='function' && prefGet('vectorpatch.theme','light')==='light' && prefSet('x','1')===false")
     assert errors == []
     page.close()
+
+
+# ------------------------------------- 5. Presets du firmware 3.0 (bits FM et effet)
+
+def fm_preset_payload():
+    """FM PAIRS et Tape Echo : la FM est dans les bits hauts des reglages grossiers,
+    le type d'effet dans l'octet 63 et le bit 3 de l'octet 48."""
+    d = preset_payload(3, "FMTEST__")
+    d[:55] = [v % 100 for v in d[:55]]
+    d[4], d[6], d[8], d[10] = 0x40 | 12, 0x00 | 12, 0x40 | 12, 0x60 | 24
+    for n in (5, 7, 9, 11):
+        d[n] = 0
+    d[47], d[48], d[63] = 8, 8, 64
+    d[49:55] = [30, 0, 30, 0, 28, 60]
+    return d
+
+
+def open_fm_editor(hector):
+    d = fm_preset_payload()
+    hector.js("d=>openPresetEditor({name:'FMTEST__',data:new Uint8Array(d),rank:null})", d)
+    return d
+
+
+def collected(hector):
+    return hector.js("Array.from(collectEditedPresetData().data)")
+
+
+def test_fw3_editor_keeps_untouched_bits(hector):
+    d = open_fm_editor(hector)
+    assert hector.js("document.querySelector('#editFields input[data-byte=\"4\"]').value") == "12"
+    assert hector.js("document.querySelector('#editFields select[data-lfo=\"0\"]').value") == "0"
+    got = collected(hector)
+    assert got[:55] == d[:55] and got[63] == d[63]
+
+
+def test_fw3_editing_coarse_and_lfo_keeps_fm_and_effect(hector):
+    open_fm_editor(hector)
+    hector.js("""()=>{const c=document.querySelector('#editFields input[data-byte="4"]');
+      c.value='7';c.dispatchEvent(new Event('input',{bubbles:true}));
+      document.querySelector('#editFields select[data-lfo="0"]').value='1';
+      document.querySelector('#editFields select[data-lfo="1"]').value='7';}""")
+    got = collected(hector)
+    assert got[4] == 0x40 | 7
+    assert got[48] == 0x08 | 1 | (7 << 4)
+    assert got[63] == 64
+
+
+def test_fw3_browser_preview_ignores_fm_bits_in_tuning(hector):
+    hector.js("""()=>{window.__detunes=[];const set=AudioParam.prototype.setValueAtTime;
+      AudioParam.prototype.setValueAtTime=function(v,t){window.__detunes.push(v);return set.call(this,v,t)};
+      livePlaybackMode='browser';}""")
+    hector.js("d=>{playPresetPreview({name:'FM',data:new Uint8Array(d)},document.createElement('button'))}", fm_preset_payload())
+    hector.until("window.__detunes.includes(2400)", what="les hauteurs de la preecoute")
+    assert hector.js("window.__detunes.includes(1200)")
+    assert not hector.js("window.__detunes.some(v=>[7600,12000].includes(v))")
+    hector.js("stopPresetPreview()")
+
+
+def test_fw3_editor_shows_fm_and_effect(hector):
+    open_fm_editor(hector)
+    value = lambda sel: hector.js("s=>document.querySelector('#editFields '+s).value", sel)
+    assert value('[data-fm="mode"]') == "2"      # Pairs
+    assert value('[data-fm="depth"]') == "28"
+    assert value('[data-fx="type"]') == "6"      # Tape echo
+
+
+def test_fw3_editor_writes_fm_and_effect(hector):
+    d = open_fm_editor(hector)
+    hector.js("""()=>{const q=s=>document.querySelector('#editFields '+s);
+      q('[data-fm="mode"]').value='5';q('[data-fm="depth"]').value='31';q('[data-fx="type"]').value='1';}""")
+    got = collected(hector)
+    assert [got[i] >> 5 for i in (4, 6, 8, 10)] == [1, 3, 3, 3]
+    assert [got[i] & 31 for i in (4, 6, 8, 10)] == [d[i] & 31 for i in (4, 6, 8, 10)]
+    assert got[63] >> 5 == 1 and got[48] & 8 == 0
+
+
+def test_fw3_switching_fm_on_sets_the_synth_default_depth(hector):
+    d = preset_payload(4, "NOFM____")
+    d[:55] = [v % 100 for v in d[:55]]
+    for i in (4, 6, 8, 10):
+        d[i] = 12
+    d[63] = 0
+    hector.js("d=>openPresetEditor({name:'NOFM',data:new Uint8Array(d),rank:null})", d)
+    hector.js("""()=>{const m=document.querySelector('#editFields [data-fm="mode"]');
+      m.value='1';m.dispatchEvent(new Event('change'))}""")
+    assert hector.js("document.querySelector('#editFields [data-fm=\"depth\"]').value") == "16"
+
+
+def test_fw3_effect_knobs_are_named_after_the_effect(hector):
+    open_fm_editor(hector)
+    names = lambda: hector.js("""()=>[53,54].map(n=>document.querySelector(`#editFields input[data-byte="${n}"]`)
+      .closest('.edit-field').querySelector('label').textContent)""")
+    assert names() == ["Tape speed", "Echo level"]
+    hector.js("""()=>{const x=document.querySelector('#editFields [data-fx="type"]');
+      x.value='7';x.dispatchEvent(new Event('change'))}""")
+    assert names() == ["Tone", "Drive"]
+
+
+# ------------------------------------- 6. Dessins de l'editeur
+
+def test_editor_drawings_follow_the_controls(hector):
+    open_fm_editor(hector)
+    count = lambda s: hector.js("s=>document.querySelectorAll('#editFields '+s).length", s)
+    assert (count(".wave-pic svg"), count(".viz-env svg"), count(".viz-lfo svg"), count(".viz-fm svg")) == (4, 2, 2, 1)
+    html = lambda s: hector.js("s=>document.querySelector('#editFields '+s).innerHTML", s)
+    before = html(".viz-env")
+    hector.js("""()=>{const r=document.querySelector('#editFields input[data-byte="14"]');
+      r.value='90';r.dispatchEvent(new Event('input',{bubbles:true}))}""")
+    assert html(".viz-env") != before
+
+
+def test_wave_picker_sets_the_oscillator(hector):
+    open_fm_editor(hector)
+    hector.page.click("#editFields .wave-pic >> nth=0")
+    hector.page.click("#editFields .wave-choice >> nth=32")
+    assert collected(hector)[0] == 32
+
+
+def test_dragging_the_attack_point_changes_the_attack(hector):
+    open_fm_editor(hector)
+    handle = hector.page.locator('#editFields .viz-env [data-handle="attack"]').first
+    handle.scroll_into_view_if_needed()
+    box = handle.bounding_box()
+    hector.page.mouse.move(box["x"] + 6, box["y"] + 6)
+    hector.page.mouse.down()
+    hector.page.mouse.move(4000, box["y"] + 6)
+    hector.page.mouse.up()
+    assert collected(hector)[14] == 99
+
+
+# ------------------------------------- 7. Animation du trajet vectoriel
+
+def test_vector_state_follows_points_then_releases_to_point_4(hector):
+    d = [0] * 64
+    for point, osc in enumerate((0, 1, 2, 3, 0)):
+        d[23 + point * 4 + osc] = 99
+    d[43:47] = [50, 50, 50, 50]
+    state = lambda held, tau: hector.js("a=>vpVectorState(new Uint8Array(a[0]),a[1],a[2])", [d, held, tau])
+    assert state(10, 0)["levels"] == [1, 0, 0, 0]
+    assert state(10, 9)["levels"] == [0, 0, 0, 1]
+    assert state(1, 1.01)["released"]
+    assert state(1, 30) is None
+
+
+def test_vector_motion_plays_in_the_editor(hector):
+    open_fm_editor(hector)
+    hector.page.click('#editFields [data-vm="note"]')
+    hector.until("document.querySelectorAll('#editFields .vm-dot').length===1", what="le point en mouvement")
+    hector.page.click('#editFields [data-vm="stop"]')
+    assert hector.js("document.querySelectorAll('#editFields .vm-dot').length") == 0
+    assert hector.errors == []
+
+
+def test_fw3_write_also_sets_the_effect_by_midi(hector):
+    hector.connect()
+    d = fm_preset_payload()          # Tape echo
+    hector.js("window.__synth.log=[]")
+    hector.js("d=>{sendPresetDataToSynth({rank:4,name:'FMTEST__',data:new Uint8Array(d)},new Uint8Array(d))}", d)
+    hector.until("window.__synth.log.some(m=>(m[0]&0xF0)===0xB0&&m[1]===110)", what="le CC 110")
+    assert hector.synth("S.log.find(m=>(m[0]&0xF0)===0xB0&&m[1]===110)[2]") == 100
+    hector.idle()
+    assert hector.errors == []

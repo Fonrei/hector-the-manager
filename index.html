@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v3AfTjIkANNlJ7Hlb5vGJYMGMnQPWgkg179yzOERtlE='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
-<title>Hector the Manager v1.10</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rUn4TFztblVIL1mdlnpU7HQVNVevTjF2sLYaNsi7zwA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'">
+<title>Hector the Manager v1.11</title>
 <style>
 :root{font-family:system-ui,"Segoe UI",sans-serif;color:#202632;background:#f4f6f8;font-size:14px}
 *{box-sizing:border-box}body{margin:0;padding:clamp(10px,2vw,24px)}.app{max-width:1280px;margin:auto}
@@ -2904,17 +2904,98 @@ html.vp-dark .vp-brand-main{color:#c9f6fc;text-shadow:0 0 2px rgba(150,235,248,.
 html.vp-dark .vp-brand-sub{color:#8fd3df;border-left-color:rgba(120,220,236,.55)}
 html.vp-style-analog:not(.vp-dark) .vp-brand-main{color:#8a5a2b;text-shadow:0 0 1px rgba(255,255,255,.9),0 0 8px rgba(240,190,120,.45)}
 html.vp-style-analog:not(.vp-dark) .vp-brand-sub{color:#a07a52;border-left-color:rgba(220,170,110,.6)}
+#presetEditor{width:min(1120px,calc(100vw - 24px))}
+#editFields svg{display:block;width:100%}
+#editFields .viz-line{fill:none;stroke:currentColor;stroke-width:2;vector-effect:non-scaling-stroke}
+.wave-pic{display:block;width:100%;padding:4px;margin:0 0 6px;background:transparent;border:1px solid #d4d9e0;border-radius:6px;color:inherit}
+.wave-pic svg{height:52px}
+.wave-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;max-height:300px;overflow:auto;margin-top:8px}
+.wave-picker[hidden]{display:none}
+.wave-choice{display:block;padding:4px;background:transparent;border:1px solid #d4d9e0;border-radius:6px;color:inherit;font-size:11px;text-align:left}
+.wave-choice[aria-pressed=true]{border:2px solid var(--accent,#3978d5)}
+.wave-choice svg{height:34px}
+.viz-note{font-size:12px;color:var(--muted,#64748b);margin:6px 0 0}
+.viz{margin:0 0 8px;color:var(--accent,#3978d5)}
+.viz>svg{height:110px}
+.viz-env{touch-action:none}
+.viz-env>svg{height:auto;max-width:520px}
+.viz-env .viz-handle{fill:currentColor;cursor:grab}
+.viz-lfo>svg{height:44px}
+.viz-fm>svg{height:auto;max-width:250px}
+.viz-link{stroke:currentColor;stroke-width:1.5}
+.viz-op rect{fill:#fff;stroke:currentColor;stroke-width:1.5}
+.viz-op text{fill:currentColor;font-size:12px}
+.viz-op.heard rect{fill:currentColor}
+.viz-op.heard text{fill:#fff}
+html.vp-dark .viz-op rect{fill:#121219}
+html.vp-dark .viz-op.heard rect{fill:currentColor}
+html.vp-dark .viz-op.heard text{fill:#121219}
+/* One level of boxes in the editor: the section, not every setting inside it. */
+#editFields .edit-field,#editFields .editor-mod-card,#editFields .osc-editor-row{border:0!important;background:none!important;box-shadow:none!important}
+#editFields .edit-field{padding:2px 0}
+#editFields .editor-mod-card{padding:0}
+#editFields .osc-editor-section .editor-group-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+#editFields .osc-editor-row{display:flex;flex-direction:column;gap:6px;margin:0;padding:0}
+@media(max-width:760px){#editFields .osc-editor-section .editor-group-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Filter and amplitude side by side; the FM diagram next to its two settings. */
+#editFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+#editFields>*{grid-column:1/-1}
+#editFields>.editor-filter,#editFields>.editor-amp{grid-column:auto;align-self:stretch}
+#editFields .editor-mod-card:has(.viz-fm){display:grid;grid-template-columns:260px 1fr;column-gap:16px;align-content:start}
+#editFields .editor-mod-card:has(.viz-fm)>h4,#editFields .editor-mod-card:has(.viz-fm)>.mix-loop-hint{grid-column:1/-1}
+@media(max-width:760px){#editFields>.editor-filter,#editFields>.editor-amp{grid-column:1/-1}#editFields .editor-mod-card:has(.viz-fm){grid-template-columns:1fr}}
+.vm{margin-top:14px;border:1px solid #dfe5ec;border-radius:10px;padding:14px 16px}
+.vm-head-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.vm-head-row h4{margin:0;font-size:14px}
+.vm-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.vm-actions button,.vm-actions select{min-height:30px;padding:4px 10px}
+.vm-actions label{display:flex;gap:6px;align-items:center;margin-left:8px;font-size:12px}
+.vm-actions [data-vm=hold]{touch-action:none}
+.vm-body{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:center;margin-top:12px}
+#editFields svg.vm-pad{width:220px;max-width:100%;color:var(--accent,#3978d5)}
+.vm-pad text{fill:var(--muted,#64748b);font-size:12px}
+.vm-frame,.vm-axis{fill:none;stroke:#dfe5ec}
+.vm-path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-dasharray:3 4;opacity:.6}
+.vm-point{fill:currentColor}
+.vm-trail{fill:none;stroke:currentColor;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;opacity:.3}
+.vm-dot{fill:currentColor;opacity:.35}
+.vm-dot.lead{opacity:1}
+.vm-level{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:10px;align-items:center;margin:8px 0;font-size:12px}
+.vm-level span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vm-level em{font-style:normal;color:var(--muted,#64748b);margin-left:4px}
+.vm-level i{display:block;height:8px;border-radius:4px;background:rgba(127,140,160,.18);overflow:hidden}
+.vm-level b{display:block;height:100%;width:0;background:var(--accent,#3978d5)}
+.vm-level output{text-align:right;font-variant-numeric:tabular-nums}
+.vm-phase{margin:10px 0 0;font-size:12px;color:var(--muted,#64748b)}
+.vm-timeline{margin-top:14px;padding:0 14px}
+#editFields svg.vm-time{height:44px;color:var(--accent,#3978d5);border-bottom:1px solid #cbd3dd}
+.vm-grid{stroke:rgba(127,140,160,.18);vector-effect:non-scaling-stroke}
+.vm-grid.major{stroke:rgba(127,140,160,.4)}
+.vm-note{fill:currentColor;opacity:.55}
+.vm-head{stroke:currentColor;stroke-width:2;vector-effect:non-scaling-stroke}
+.vm-scale{position:relative;height:18px}
+.vm-scale span{position:absolute;top:3px;transform:translateX(-50%);font-size:11px;color:var(--muted,#64748b);white-space:nowrap;font-variant-numeric:tabular-nums}
+html.vp-dark .vm,html.vp-dark .vm-frame,html.vp-dark .vm-axis{border-color:#262c36;stroke:#262c36}
+@media(max-width:760px){.vm-body{grid-template-columns:1fr}.vm-level{grid-template-columns:90px minmax(0,1fr) 44px}}
+/* The point cards: no total (always 99), and the note path kept to a readable size. */
+#editFields .mix-pair-sums,#editFields .mix-loop-hint:empty{display:none}
+#editFields .loop-diagram,#editFields .mix-details svg[class*=loop]{max-width:560px;margin:0 auto}
+/* The tabs already name the page. */
+#presetHeaderContent h1,#patternHeaderContent h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#presetHeaderContent .intro,#patternHeaderContent .intro{display:none}
+/* Neutral buttons: colour is kept for actions that write or delete. */
+html:not(.vp-dark) #exportFullBackup,html:not(.vp-dark) #importFullBackup,html:not(.vp-dark) .synth-receive,html:not(.vp-dark) button.import{background:#fff;border-color:#cbd3dd;color:#202632}
 </style>
 </head>
 <body><main class="app">
 <header>
- <div class="top vp-head-top"><strong class="vp-brand-wrap"><span class="vp-brand" data-no-i18n><span class="vp-brand-main">Hector</span> <span class="vp-brand-sub">the Manager</span></span> <span class="muted" id="appVersion">v1.10 · Fonrei</span></strong><div class="row vp-head-actions"><button id="exportFullBackup" class="export" type="button">↓ Export all data</button><button id="importFullBackup" class="import" type="button">↑ Import backup</button><input id="fullBackupFile" type="file" accept=".vpbackup,.json,application/json" hidden><button id="resetAppData" class="danger" type="button">↻ Reset data</button><span class="vp-history-wrap"><button type="button" id="vpHistoryBtn" class="vp-icon-btn" title="Message history" aria-label="Message history">🔔<span class="vp-bell-badge" hidden>0</span></button><div id="vpHistoryPanel" class="vp-history-panel" hidden><b>Recent messages</b><ul id="vpHistoryList"></ul></div></span><button type="button" id="vpQuickBtn" class="vp-about-btn" title="Quick start: how Hector works, in a few diagrams"><svg class="vp-about-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.2l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L10 13.1l-4.4 2.5 1.1-4.9L2.9 7.3l5-.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Quick start</span></button><span class="vp-history-wrap"><button type="button" id="vpMenuBtn" class="vp-icon-btn" title="Display, help and shortcuts" aria-label="Display, help and shortcuts" aria-haspopup="true">⚙</button><div id="vpMenu" class="vp-history-panel vp-menu" hidden>
+ <div class="top vp-head-top"><strong class="vp-brand-wrap"><span class="vp-brand" data-no-i18n><span class="vp-brand-main">Hector</span> <span class="vp-brand-sub">the Manager</span></span> <span class="muted" id="appVersion">v1.11 · Fonrei</span></strong><div class="row vp-head-actions"><button id="exportFullBackup" class="export" type="button">↓ Export all data</button><button id="importFullBackup" class="import" type="button">↑ Import backup</button><input id="fullBackupFile" type="file" accept=".vpbackup,.json,application/json" hidden><button id="resetAppData" class="danger" type="button">↻ Reset data</button><span class="vp-history-wrap"><button type="button" id="vpHistoryBtn" class="vp-icon-btn" title="Message history" aria-label="Message history">🔔<span class="vp-bell-badge" hidden>0</span></button><div id="vpHistoryPanel" class="vp-history-panel" hidden><b>Recent messages</b><ul id="vpHistoryList"></ul></div></span><button type="button" id="vpQuickBtn" class="vp-about-btn" title="Quick start: how Hector works, in a few diagrams"><svg class="vp-about-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.2l2.1 4.6 5 .5-3.8 3.4 1.1 4.9L10 13.1l-4.4 2.5 1.1-4.9L2.9 7.3l5-.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Quick start</span></button><span class="vp-history-wrap"><button type="button" id="vpMenuBtn" class="vp-icon-btn" title="Display, help and shortcuts" aria-label="Display, help and shortcuts" aria-haspopup="true">⚙</button><div id="vpMenu" class="vp-history-panel vp-menu" hidden>
 
 <div class="vp-menu-row"><span>Theme</span><div class="vp-seg" role="group" aria-label="Theme"><button type="button" data-vptheme="light">☀ Light</button><button type="button" data-vptheme="dark">☾ Dark</button><button type="button" data-vptheme="auto" title="Follow the system setting">Auto</button></div></div>
 <div class="vp-menu-row"><span>Colours</span><div class="vp-seg" role="group" aria-label="Colour style"><button type="button" data-vpstyle="original" title="The original colourful style">Original</button><button type="button" data-vpstyle="studio" title="Neutral greys and one blue accent, like most audio software">Studio</button><button type="button" data-vpstyle="analog" title="Warm cream panels and an orange accent, like vintage synth panels">Analog</button></div></div>
 <div class="vp-menu-row"><span>Help texts</span><div class="vp-seg" role="group" aria-label="Help texts"><button type="button" data-vphelp="full" title="Show the explanations under titles and in the panels">Shown</button><button type="button" data-vphelp="compact" title="Hide the explanations; a ? next to each title shows them again">Hidden</button></div></div>
 <hr><button type="button" class="vp-menu-item" id="vpShortcutsBtn">⌨ Keyboard shortcuts <kbd>?</kbd></button><button type="button" class="vp-menu-item" id="vpLegendBtn">● Colour legend</button><button type="button" class="vp-menu-item" id="aboutBtn"><svg class="vp-about-ico" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="9.1" y="8.6" width="1.8" height="6" rx=".9" fill="currentColor"/><circle cx="10" cy="5.9" r="1.15" fill="currentColor"/></svg><span>About</span></button></div></span></div></div>
- <div class="vp-controlbar" role="group" aria-label="Sound settings"><div class="vp-engine-switch"><button type="button" id="vpSynthSounds" class="vp-synth-toggle" aria-pressed="true" title="ON: the sequencer and the preset previews play on the Pro VS Mini whenever it is connected (otherwise the built-in engine takes over). OFF: everything plays in the browser."><span class="vp-toggle-track" aria-hidden="true"><span class="vp-toggle-knob"></span></span>🎹 Sounds from the synth <b class="vp-toggle-state">ON</b></button><span id="vpEngineNow" class="vp-engine-now"></span></div><div class="vp-link-switch" role="group" aria-label="PATTERN PROG LINK setting of the synth"><span title="Set it like the PATTERN PROG LINK setting of your Pro VS Mini">Prog link</span><button type="button" data-proglink="off" title="PATTERN PROG LINK is OFF on the synth: patterns play with whatever preset is selected">OFF</button><button type="button" data-proglink="on" title="PATTERN PROG LINK is ON on the synth: each pattern recalls its linked program. The app then warns before anything that would change the sound of linked patterns">ON <span class="vp-beta" title="Linked mode is new: tell us if something behaves unexpectedly">beta</span></button></div><div class="vp-volume-holder"><label class="vp-header-volume" id="vpHeaderVolume" title="Master volume of the built-in (browser) engine: preset previews and patterns played in the browser. It has no effect on the synth.">Built-in engine volume <output id="vp2-volume-value">75</output> <input id="vp2-volume" type="range" min="0" max="100" value="75" step="1" aria-label="Built-in engine volume"></label></div></div>
+ <div class="vp-controlbar" role="group" aria-label="Sound settings"><div class="vp-engine-switch"><button type="button" id="vpSynthSounds" class="vp-synth-toggle" aria-pressed="true" title="ON: the sequencer and the preset previews play on the Pro VS Mini whenever it is connected (otherwise the built-in engine takes over). OFF: everything plays in the browser."><span class="vp-toggle-track" aria-hidden="true"><span class="vp-toggle-knob"></span></span>Sounds from the synth <b class="vp-toggle-state">ON</b></button><span id="vpEngineNow" class="vp-engine-now"></span></div><div class="vp-link-switch" role="group" aria-label="PATTERN PROG LINK setting of the synth"><span title="Set it like the PATTERN PROG LINK setting of your Pro VS Mini">Prog link</span><button type="button" data-proglink="off" title="PATTERN PROG LINK is OFF on the synth: patterns play with whatever preset is selected">OFF</button><button type="button" data-proglink="on" title="PATTERN PROG LINK is ON on the synth: each pattern recalls its linked program. The app then warns before anything that would change the sound of linked patterns">ON <span class="vp-beta" title="Linked mode is new: tell us if something behaves unexpectedly">beta</span></button></div><div class="vp-volume-holder"><label class="vp-header-volume" id="vpHeaderVolume" title="Master volume of the built-in (browser) engine: preset previews and patterns played in the browser. It has no effect on the synth.">Built-in engine volume <output id="vp2-volume-value">75</output> <input id="vp2-volume" type="range" min="0" max="100" value="75" step="1" aria-label="Built-in engine volume"></label></div></div>
 
  <div id="status" class="status vp-floating-status" role="status" aria-live="polite"><span class="status-icon" aria-hidden="true">●</span><span id="statusText" class="status-message">Preset Manager: add .syx files, or open MIDI access below to retrieve the presets stored in the synth.</span><button type="button" class="status-close" aria-label="Hide this message" title="Hide">✕</button></div>
  <section class="panel" id="sharedMidiPanel">
@@ -2960,10 +3041,10 @@ html.vp-style-analog:not(.vp-dark) .vp-brand-sub{color:#a07a52;border-left-color
   <div id="synthPreviewBeta" class="beta-note" hidden><span class="beta-tag">BETA</span> <span>Previewing on the synth writes into its memory (the preset’s own program, or program 1 for Library presets, which is saved first and restored afterwards). <b>Do not close or reload this browser tab while a preview is running.</b> Before using it, keep a copy of your synth: “Retrieve full bank from synth”, then “Merge and export Active Bank (.syx)” above.</span></div><span id="previewLockBadge" class="preview-lock-badge" hidden>● Preview in progress: other previews and synth transfers are locked · ■ on the row to stop</span></div>
  <div id="pendingRestore" class="pending-restore" role="alert" hidden><span id="pendingRestoreText"></span><button id="pendingRestoreBtn" type="button" class="send synth-io synth-send synth-send-safe">Restore program 1 now</button><button id="pendingRestoreDismiss" type="button">Dismiss</button></div>
  <details class="howto"><summary>How to organize the collection</summary><div class="muted">
-  <p>Double-click a Library preset number to assign it to an Active Bank slot (1–32). If that slot is occupied, its preset returns to the Library. If the slot is empty, subsequent numbers shift down.</p>
-  <p>Double-click the name to rename it (8 ASCII characters maximum). Uppercase and lowercase letters are both allowed.</p>
-  <p>Drag presets with the mouse: you can reorder them within the Active Bank or within the Library, but not move them between zones. Use “Link to Active Bank” and “Unlink” to change zones.</p>
-  <p>To select multiple presets: Ctrl/Cmd-click, or Shift-click to select a range. Link, Unlink and Delete apply to the entire selection.</p>
+  <p>Double-click a Library preset number to give it a slot (1–32). A preset already in that slot goes back to the Library. An empty slot shifts the following numbers down.</p>
+  <p>Double-click a name to rename it (8 characters max).</p>
+  <p>Drag presets to reorder them inside the Active Bank or the Library. To move one between the two, use “Link to Active Bank” or “Unlink”.</p>
+  <p>Ctrl/Cmd-click selects several presets, Shift-click a range. Link, Unlink and Delete apply to all of them.</p>
  </div></details>
  <div class="preset-filter"><input type="search" id="presetSearch" placeholder="Filter by name or file…" aria-label="Filter presets by name or file"><select id="presetStateFilter" aria-label="Filter presets by sync state"><option value="">All states</option><option value="synced">Identical to synth</option><option value="modified">Sound modified since sync</option><option value="pending">Moved or renamed</option><option value="unknown">Never synced</option></select><span id="presetFilterCount" class="muted"></span></div>
  <div class="preset-sync-legend"><span><i class="preset-sync-dot synced"></i> Identical to synth</span><span><i class="preset-sync-dot modified"></i> Sound modified since sync</span><span><i class="preset-sync-dot pending"></i> Moved or renamed — send the bank</span></div>
@@ -2992,8 +3073,8 @@ html.vp-style-analog:not(.vp-dark) .vp-brand-sub{color:#a07a52;border-left-color
 
  <section class="vp2-page" id="vp2-library">
   <section class="panel">
-  <p class="vp-engine-note">🔊 The ▶ buttons of this tab always play in the browser (built-in engine), whatever the Sound setting at the top. Playing here stops any other sound.</p>
-   <div class="top"><div><h2>Pattern Library</h2><p class="vp2-muted">All patterns are saved in this browser, independently of the synth’s 16 slots.</p></div><div class="vp2-actions" style="margin:0"><button id="vp2-clear-library" class="danger" type="button" title="Delete all patterns from the library">✖ Clear All</button><button id="vp2-new">＋ New pattern</button></div></div>
+  <p class="vp-engine-note">The ▶ buttons of this tab always play in the browser (built-in engine), whatever the Sound setting at the top. Playing here stops any other sound.</p>
+   <div class="top"><div><h2>Pattern Library</h2><p class="vp2-muted">Patterns are saved in this browser, not on the synth.</p></div><div class="vp2-actions" style="margin:0"><button id="vp2-clear-library" class="danger" type="button" title="Delete all patterns from the library">✖ Clear All</button><button id="vp2-new">＋ New pattern</button></div></div>
    <div class="vp2-card" style="margin:10px 0">
     <h3>Import / Export</h3>
     <div class="vp2-actions">
@@ -3007,7 +3088,7 @@ html.vp-style-analog:not(.vp-dark) .vp-brand-sub{color:#a07a52;border-left-color
     <input id="vp2-syx-file" class="vp2-hidden" type="file" accept=".syx" multiple>
     <input id="vp2-json-file" class="vp2-hidden" type="file" accept=".json">
     <p class="vp2-muted" id="vp2-transfer-status" aria-live="polite">Ready.</p>
-    <p class="vp2-muted">Imports only add patterns to the Library. To put one on the synth, assign it to a Synth Pattern Bank slot, then send it.</p>
+    <p class="vp2-muted">Imported patterns go to the Library. To send one, give it a slot in the Synth Pattern Bank first.</p>
    </div>
    <div class="vp2-toolbar vp2-library-filters"><input id="vp2-search" type="search" placeholder="Search patterns…" aria-label="Search patterns"><fieldset class="vp2-origin-checks"><legend>Origins</legend>
     <label><input type="checkbox" data-origin-filter="created" checked> Created</label>
@@ -3027,7 +3108,7 @@ html.vp-style-analog:not(.vp-dark) .vp-brand-sub{color:#a07a52;border-left-color
 
  <section class="vp2-page active" id="vp2-bank">
   <section class="panel">
-  <p class="vp-engine-note">🔊 The ▶ buttons of this tab always play in the browser (built-in engine), whatever the Sound setting at the top. Playing here stops any other sound.</p>
+  <p class="vp-engine-note">The ▶ buttons of this tab always play in the browser (built-in engine), whatever the Sound setting at the top. Playing here stops any other sound.</p>
   <div class="actions" style="margin:0 0 10px">
    <button id="vp2-receive-bank" class="import synth-io synth-receive" type="button" title="Synth → this page: reads the 16 patterns stored in the synth into the Synth Pattern Bank">Retrieve pattern bank from synth</button>
    <button id="vp2-send-bank" class="import synth-io synth-send vp-primary" type="button" disabled title="This page → synth: writes the 16 slots of the Synth Pattern Bank to the synth">Send pattern bank to synth</button>
@@ -3151,7 +3232,7 @@ html.vp-style-analog:not(.vp-dark) .vp-brand-sub{color:#a07a52;border-left-color
      <div class="vp2-tonal-progressions">
       <div class="vp2-progression-heading">
        <strong>Chord progressions</strong>
-       <button type="button" id="vp2-random-progressions" class="vp2-icon-button" title="Show other progressions" aria-label="More progression suggestions">🎲</button>
+       <button type="button" id="vp2-random-progressions" class="vp2-icon-button" title="Show other progressions" aria-label="More progression suggestions">↻</button>
        <label>Place one chord <select id="vp2-prog-spacing"><option value="1">on every Step</option><option value="2">every 2 Steps</option><option value="4" selected>every 4 Steps</option></select></label>
        <label class="vp2-check" title="Also write the chord on the Steps between two chords, so it is held for the whole bar"><input id="vp2-prog-fill" type="checkbox"> Repeat on the Steps in between</label>
       </div>
@@ -3168,16 +3249,16 @@ html.vp-style-analog:not(.vp-dark) .vp-brand-sub{color:#a07a52;border-left-color
  <div class="vp2-loop-strip" id="vp2-loop-strip" aria-label="Click or drag to switch Steps on or off"></div>
  <small class="vp2-muted">Click a cell (or a Step header) to cycle ON → REST → OFF · drag across several cells to switch them on or off · the orange marker follows playback.</small>
 </div>
-<div class="vp-noteview-tabs" role="tablist" aria-label="Note entry"><button type="button" role="tab" data-noteview="steps" aria-selected="true">▦ Steps</button><button type="button" role="tab" data-noteview="roll" aria-selected="false">🎹 Piano roll</button><span class="vp-noteview-hint">Two views of the same notes: edit in either one.</span></div>
+<div class="vp-noteview-tabs" role="tablist" aria-label="Note entry"><button type="button" role="tab" data-noteview="steps" aria-selected="true">▦ Steps</button><button type="button" role="tab" data-noteview="roll" aria-selected="false">🎹 Piano roll</button><span class="vp-noteview-hint"></span></div>
 <div id="vpRollBar" class="vp-roll-bar" hidden><span id="vpRollInfo" class="vp-roll-info"></span><span class="vp-roll-help">Click: add a note · click a note: remove it · drag a note: move it · drag the orange window: choose which 16 Steps are the pattern</span><span class="vp-roll-tools"><button type="button" id="vpRollCopyWin" title="Copy the 16 Steps of the window next to it, to try variations">⧉ Copy window</button><button type="button" id="vpRollClearOut" title="Remove the notes outside the window from the sketch">Clear outside window</button></span></div>
 <div id="vpRoll" class="vp-roll" hidden></div>
 <div id="vp2-steps" class="vp2-step-grid" aria-label="16-step sequencer"></div>
    <div class="vp2-step-options">
     <label class="vp2-filter-label"><input id="vp2-filter-scale" type="checkbox"> Scale notes only</label>
     <div class="vp2-global-step-actions">
-     <label class="vp2-dose" title="How much each 🎲 button changes (whole sequence and single Steps): at 100 % everything is redrawn, at 10 % only about one note in ten"><span>🎲 Amount</span><input type="range" id="vp2-random-dose" min="1" max="100" step="1" value="100"><output id="vp2-random-dose-out">100 %</output></label>
-     <button id="vp2-random-pitches" type="button" class="vp2-random-all" title="Change only the pitches of existing notes; keep empty cells and active Steps">🎲↻ Pitches only</button>
-     <button id="vp2-random-pattern" type="button" class="vp2-random-all" title="Randomize pitches and randomly decide which notes play">🎲 Pitches + Triggers</button>
+     <label class="vp2-dose" title="How much each button changes (whole sequence and single Steps): at 100 % everything is redrawn, at 10 % only about one note in ten"><span>Amount</span><input type="range" id="vp2-random-dose" min="1" max="100" step="1" value="100"><output id="vp2-random-dose-out">100 %</output></label>
+     <button id="vp2-random-pitches" type="button" class="vp2-random-all" title="Change only the pitches of existing notes; keep empty cells and active Steps">Pitches only</button>
+     <button id="vp2-random-pattern" type="button" class="vp2-random-all" title="Randomize pitches and randomly decide which notes play">Pitches + Triggers</button>
      <button id="vp2-clear-all" type="button" class="vp2-clear-all" title="Clear the 16 Steps">✖ Clear Entire Sequence</button>
     </div>
    </div>
@@ -3223,9 +3304,9 @@ html.vp-style-analog:not(.vp-dark) .vp-brand-sub{color:#a07a52;border-left-color
  <div id="viewerBytes" class="bytegrid"></div>
 </dialog>
 <dialog id="presetEditor" class="viewer">
- <div class="viewer-head"><div><h2 style="margin:0">Edit preset</h2><div class="muted">You can save the changes to a new slot or replace the original preset.</div></div><button id="cancelEdit" type="button">✕</button></div>
- <label>New preset name (1 to 8 ASCII characters)<input id="editPresetName" type="text" maxlength="8" style="width:100%;margin-top:5px"></label>
- <details id="peRandom" class="pe-random"><summary>🎲 Randomize</summary><div class="pe-random-body">
+ <div class="viewer-head"><div><h2 style="margin:0">Edit preset</h2></div><button id="cancelEdit" type="button">✕</button></div>
+ <label>Name (8 characters max)<input id="editPresetName" type="text" maxlength="8" style="width:100%;margin-top:5px"></label>
+ <details id="peRandom" class="pe-random"><summary>Randomize</summary><div class="pe-random-body">
   <div class="pe-random-row"><span class="pe-random-label">Parts</span>
    <label class="pe-chip"><input type="checkbox" data-prand-scope="osc"> Oscillators</label>
    <label class="pe-chip"><input type="checkbox" data-prand-scope="mix"> Vector mix</label>
@@ -3236,7 +3317,7 @@ html.vp-style-analog:not(.vp-dark) .vp-brand-sub{color:#a07a52;border-left-color
    <select id="peRandAmount"><option value="subtle">Subtle: small variations</option><option value="medium">Medium: same character, new details</option><option value="wild">Wild: completely new values</option></select>
    <label class="pe-chip pe-chip-plain" title="Waveforms can still change; coarse and fine tuning stay as they are"><input type="checkbox" id="peRandKeepTune"> Keep oscillator tuning</label>
    <label class="pe-chip pe-chip-plain" title="Plays the result after each roll (built-in engine or synth, like ▶ Preview Changes)"><input type="checkbox" id="peRandPlay"> Play after each roll</label>
-   <span class="pe-random-actions"><button type="button" id="peRandUndo" disabled>↶ Undo roll</button><button type="button" id="peRandRoll" class="vp-primary pe-roll">🎲 Roll</button></span></div>
+   <span class="pe-random-actions"><button type="button" id="peRandUndo" disabled>↶ Undo roll</button><button type="button" id="peRandRoll" class="vp-primary pe-roll">Roll</button></span></div>
  </div></details>
  <datalist id="vpCoarseTicks"><option value="0"></option><option value="3"></option><option value="4"></option><option value="5"></option><option value="7"></option><option value="12"></option><option value="15"></option><option value="16"></option><option value="17"></option><option value="19"></option><option value="24"></option></datalist>
  <div id="editFields" class="edit-grid"></div>
@@ -3248,10 +3329,10 @@ html.vp-style-analog:not(.vp-dark) .vp-brand-sub{color:#a07a52;border-left-color
  <div class="vp-t-info"><strong id="vpTransportTitle">Sequencer stopped</strong><span id="vpTransportMeta">No pattern open</span></div>
  <button id="vpTransportOpen" class="vp-t-link" type="button" title="Open the Pattern Editor">Editor ↗</button>
 </div>
-<div class="footer"><b>Hector the Manager</b> · version 1.10 · 24 November 2026 · by Fonrei · tested with Pro VS Mini firmware 2.0.0<br>Free software (zlib license) · Independent and non-commercial · Not affiliated with Behringer / Music Tribe.</div>
+<div class="footer"><b>Hector the Manager</b> · version 1.11 · 27 December 2026 · by Fonrei · tested with Pro VS Mini firmware 3.0.0<br>Free software (zlib license) · Independent and non-commercial · Not affiliated with Behringer / Music Tribe.</div>
 </main>
 <script>
-/*! Hector the Manager v1.10 (2026-11-24) · Copyright (c) 2026 Fonrei · zlib license (see About) */
+/*! Hector the Manager v1.11 (2026-12-27) · Copyright (c) 2026 Fonrei · zlib license (see About) */
 "use strict";
 
 // Safe storage access: some browsers restrict localStorage for locally opened HTML files.
@@ -3709,6 +3790,37 @@ function decodePreset(data,nameHint="Preset"){
  }
  throw Error("Unrecognized SysEx format (expected a 75-byte single preset or a 64-byte extracted patch).");
 }
+// Firmware 3.0 packs extra settings in bits these two fields do not use. Coarse tuning (bytes 4, 6, 8, 10)
+// is the low 5 bits, the rest holds FM. Each LFO waveform is 3 bits of byte 48; bit 3 belongs to the effect type.
+const VP_COARSE_BYTES=[4,6,8,10], VP_COARSE_MASK=0x1F, VP_LFO_WAVE_MASK=0x07;
+// FM (firmware 3.0): the two high bits of the coarse bytes form one 8-bit value, mode in bits 0-2, depth in bits 3-7.
+const VP_FM_MODES=[
+ {v:0,t:"Off",hint:"The four oscillators are mixed as usual."},
+ {v:1,t:"Stack",hint:"D > C > B > A. Only A is heard."},
+ {v:2,t:"Pairs",hint:"B > A and D > C. A and C are heard."},
+ {v:3,t:"3 > 1",hint:"B, C and D all modulate A. Only A is heard."},
+ {v:4,t:"1 > 3",hint:"D modulates A, B and C."},
+ {v:5,t:"Mix",hint:"B > A. A, C and D are heard."}
+];
+const VP_FM_DEFAULT_DEPTH=16; // what the synth sets when FM is first switched on
+function vpGetFm(d){const w=VP_COARSE_BYTES.reduce((sum,b,i)=>sum|((d[b]>>5)<<(i*2)),0);return {mode:w&7,depth:w>>3}}
+function vpSetFm(d,mode,depth){const w=(mode&7)|((depth&31)<<3);VP_COARSE_BYTES.forEach((b,i)=>d[b]=(d[b]&VP_COARSE_MASK)|(((w>>(i*2))&3)<<5))}
+// Effect type: bits 5-6 of byte 63, plus bit 3 of byte 48 for the four effects added by firmware 3.0.
+const VP_FX_TYPES=[
+ {v:0,t:"Chorus",knobs:["Rate","Depth"]},{v:1,t:"Ensemble",knobs:["Rate","Depth"]},{v:2,t:"Reverb",knobs:["Time","Depth"]},
+ {v:4,t:"Flanger",knobs:["Rate","Depth"]},{v:5,t:"Phaser",knobs:["Rate","Depth"]},{v:6,t:"Tape echo",knobs:["Tape speed","Echo level"]},
+ {v:7,t:"Drive",knobs:["Tone","Drive"]}
+];
+function vpGetFxType(d){return (d[63]>>5)|((d[48]&8)>>1)}
+function vpSetFxType(d,v){d[63]=(d[63]&0x1F)|((v&3)<<5);d[48]=(d[48]&~8)|((v&4)<<1)}
+const vpNamedValue=(list,v)=>list.find(o=>o.v===v)?.t??`Code ${v}`;
+// Firmware 3.0 does not seem to take the effect type from a received preset, so it is also set by MIDI
+// (CC 110, one value range per effect in the order of the list above).
+const VP_FX_CC=110, VP_FX_CC_VALUES=[9,27,46,64,82,100,119];
+function vpSendFxType(d){
+ const i=VP_FX_TYPES.findIndex(o=>o.v===vpGetFxType(d));
+ if(i>=0)midiOut.send([0xB0|((ccChannel-1)&15),VP_FX_CC,VP_FX_CC_VALUES[i]]);
+}
 function cleanName(s){return s.replace(/\0/g,"").trim()}
 // Empirical estimate from audio measurements: slope of about 0.2 Hz per step,
 // with an initial offset of about 0.1 Hz. Indicative values, not guaranteed.
@@ -4124,9 +4236,11 @@ function showPresetViewer(it,index){
   const base=n*2;
   const waveCode=byte(n), waveName=OSC_WAVE_NAMES[waveCode];
   oscRows.push([`OSC ${n+1} — Waveform`,n,`Code ${waveCode} — ${waveName||"Unknown"} (${hex(n)})`]);
-  oscRows.push([`OSC ${n+1} — Coarse tuning`,4+base,vpCoarseText(byte(4+base),true)]);
+  oscRows.push([`OSC ${n+1} — Coarse tuning`,4+base,vpCoarseText(byte(4+base)&VP_COARSE_MASK,true)]);
   oscRows.push([`OSC ${n+1} — Fine tuning`,5+base]);
  }
+ const fm=vpGetFm(data);
+ oscRows.push(["FM — Mode",4,vpNamedValue(VP_FM_MODES,fm.mode)],["FM — Depth",6,String(fm.depth)]);
  addGroup("Oscillators",oscRows);
  addGroup("Filter",[
   ["Cutoff",12],["Resonance",13],
@@ -4164,7 +4278,7 @@ function showPresetViewer(it,index){
  addGroup("Envelope rates",[
   ["Envelope rate 1",43],["Envelope rate 2",44],["Envelope rate 3",45],["Envelope rate 4",46]
  ]);
- const lfoCode=byte(48),waveCode=[lfoCode&15,(lfoCode>>4)&15];
+ const lfoCode=byte(48),waveCode=[lfoCode&VP_LFO_WAVE_MASK,(lfoCode>>4)&VP_LFO_WAVE_MASK];
  const waveNames={0:"Triangle",1:"Square",3:"Sawtooth",5:"Ramp",7:"Sample & Hold"};
  function lfoWave(v){return waveNames[v]?waveNames[v]:`Code ${v}`;}
  addGroup("LFO & effects",[
@@ -4172,7 +4286,8 @@ function showPresetViewer(it,index){
   ["LFO 2 — Waveform",48,lfoWave(waveCode[1])],
   ["LFO 1: Filter · Rate ("+estimatedLfoHz(byte(49)).toFixed(1)+" Hz estimated)",49],["LFO 1: Filter · Amount",50],
   ["LFO 2 — Pitch · Rate ("+estimatedLfoHz(byte(51)).toFixed(1)+" Hz estimated)",51],["LFO 2 — Pitch · Amount",52],
-  ["FX — Rate",53],["FX — Amount",54]
+  ["FX — Type",63,vpNamedValue(VP_FX_TYPES,vpGetFxType(data))],
+  ...(VP_FX_TYPES.find(o=>o.v===vpGetFxType(data))?.knobs||["Rate","Amount"]).map((k,i)=>[`FX — ${k}`,53+i])
  ]);
  const viewSections=[...params.children];const findView=t=>viewSections.find(el=>el.querySelector("h4")?.textContent===t);
  ["Oscillators","Mix envelope","Envelope rates","Filter","Amplitude envelope","LFO & effects"].forEach(t=>{const el=findView(t);if(el)params.append(el)});
@@ -4487,6 +4602,7 @@ async function synthWriteProgram(data,{program=null,reload=true,verify=true}={})
  midiOut.send(TRANSFER_READY);await wait(250);
  midiOut.send(makeActiveTransfer(data));await wait(450);
  if(program!==null&&reload){vpSelectProgram(program===1?2:1);await wait(120);vpSelectProgram(program);await wait(300)}
+ vpSendFxType(data);await wait(100);
  let verified=null,readBack=null;
  if(verify&&midiIn&&!receiveMode&&!patternReceiveMode){
   try{readBack=await readSelectedProgramFromSynth();verified=vpBytesDiffer(readBack,data)<=4}catch(e){verified=null}
@@ -4545,6 +4661,8 @@ let presetAuditionRestore=null;
 function vpReportPresetWrite(target,rank,{verified,readBack}){
  if(verified===null){status(`Preset ${rank} written, not read back (${midiIn?"no answer, or a retrieval is running":"no MIDI Input"}): the sync is not confirmed.`);return}
  vpNoteListening(verified);
+ const sent=target.synthData;
+ if(verified&&sent&&vpGetFxType(readBack)!==vpGetFxType(sent)){status(`Preset ${rank} written, but the synth reports ${vpNamedValue(VP_FX_TYPES,vpGetFxType(readBack))} instead of ${vpNamedValue(VP_FX_TYPES,vpGetFxType(sent))}. Choose the effect on the synth and save the preset there.`);return}
  if(verified){status(`Preset ${rank} written and checked on the synth.`);return}
  target.synthData=new Uint8Array(readBack);target.syncedAt=Date.now();target.syncRank=rank;
  render();
@@ -4610,7 +4728,7 @@ async function playPresetPreview(it,button){
   const master=ctx.createGain();master.gain.value=0.24*(patternPreviewVolume/0.75);master.connect(ctx.destination);nodes.push(master);
   const comp=ctx.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=8;comp.attack.value=0.004;comp.release.value=0.2;comp.connect(master);nodes.push(comp);
   // LFO 1 -> filter (cutoff), LFO 2 -> pitch (detune), per the confirmed routing. Depths in cents.
-  const packedLfo=d[48]||0, lfoCode1=packedLfo&15, lfoCode2=(packedLfo>>4)&15;
+  const packedLfo=d[48]||0, lfoCode1=packedLfo&VP_LFO_WAVE_MASK, lfoCode2=(packedLfo>>4)&VP_LFO_WAVE_MASK;
   const lfoWaveType=code=>({0:'triangle',1:'square',3:'sawtooth',5:'sawtooth',7:'s&h'}[code]||'triangle');
   const startAt=ctx.currentTime+0.07;
   const lfo1=ctx.createOscillator(),lfo1Depth=ctx.createGain();
@@ -4664,7 +4782,7 @@ async function playPresetPreview(it,button){
      src=ctx.createOscillator();src.setPeriodicWave(vpPeriodicWave(ctx,code));
      // SysEx tuning: coarse is in semitones (0 = base pitch, 12 = one octave up);
      // fine (0–99) adds 0–99 cents. Web Audio detune is expressed in cents.
-     const tuningCents=(d[4+n*2]||0)*100+(d[5+n*2]||0);
+     const tuningCents=((d[4+n*2]||0)&VP_COARSE_MASK)*100+(d[5+n*2]||0);
      src.frequency.setValueAtTime(midiHz(note),t);
      src.detune.setValueAtTime(tuningCents,t);
      pitchDepth.connect(src.detune);
@@ -4717,7 +4835,7 @@ function openPresetEditor(it){
   const wrap=document.createElement("div");wrap.className="edit-field";
   const lab=document.createElement("label");lab.textContent=label;
   const row=document.createElement("div");row.className="slider-edit-row";
-  const slider=document.createElement("input");slider.type="range";slider.min=String(min);slider.max=String(max);slider.step="1";slider.value=String(Math.min(max,Math.max(min,data[byteIndex])));slider.dataset.byte=String(byteIndex);
+  const slider=document.createElement("input");slider.type="range";slider.min=String(min);slider.max=String(max);slider.step="1";const current=VP_COARSE_BYTES.includes(byteIndex)?data[byteIndex]&VP_COARSE_MASK:data[byteIndex];slider.value=String(Math.min(max,Math.max(min,current)));slider.dataset.byte=String(byteIndex);
   const value=document.createElement("output");value.className="slider-edit-value";
   const isLfoRate=byteIndex===49||byteIndex===51;
   const formatValue=v=>isLfoRate?`${v} · ${estimatedLfoHz(v).toFixed(1)} Hz estimated`:v;
@@ -4726,10 +4844,10 @@ function openPresetEditor(it){
   row.append(slider,value);wrap.append(lab,row);currentGrid.append(wrap);return slider;
  }
  for(let osc=0;osc<4;osc++){
-  const row=document.createElement("div");row.className="osc-editor-row";row.style.gridColumn="1/-1";
+  const row=document.createElement("div");row.className="osc-editor-row";
   const savedGrid=currentGrid;currentGrid=row;
   const code=data[osc];const wave=addField(`OSC ${osc+1} waveform`,()=>{const x=document.createElement("select");OSC_WAVE_NAMES.forEach((name,v)=>x.add(new Option(`${v} — ${name}`,String(v))));x.value=String(code);return x});wave.dataset.byte=String(osc);
-  addValueControl(`OSC ${osc+1}: Coarse tune`,4+osc*2,0,Math.max(24,data[4+osc*2]||0)); // 0–24 semitones on the synth
+  addValueControl(`OSC ${osc+1}: Coarse tune`,4+osc*2,0,Math.max(24,data[4+osc*2]&VP_COARSE_MASK)); // 0–24 semitones on the synth
   addValueControl(`OSC ${osc+1}: Fine tune`,5+osc*2,0,99);
   oscEditorSection.querySelector(".editor-group-grid").append(row);
   row.append(...[...row.children]);currentGrid=savedGrid;
@@ -4768,8 +4886,8 @@ function openPresetEditor(it){
   svg.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;e.preventDefault();const step=e.shiftKey?0.1:0.02,q=vpXYFromVec(hidden.map(h=>Number(h.value)||0));if(e.key==="ArrowLeft")q.x-=step;if(e.key==="ArrowRight")q.x+=step;if(e.key==="ArrowUp")q.y+=step;if(e.key==="ArrowDown")q.y-=step;setXY(q.x,q.y);});
   card.append(svg,valueLine,sumLine);card.vpRefresh=refreshPad;mixEditorStages.append(card);refreshPad();
  }
- mixEditor.append(mixEditorStages);const editTrajWrap=document.createElement("div");editTrajWrap.className="mix-trajectory-wrap";const editTrajTitle=document.createElement("div");editTrajTitle.className="mix-trajectory-title";editTrajTitle.textContent="Vector trajectory";const editLoopHeading=document.createElement("div");editLoopHeading.className="loop-diagram-heading";editLoopHeading.textContent="Note path and loop";editTrajWrap.append(editTrajTitle,createVectorTrajectory(data,data[47]&15),createPointMixSummary(data),editLoopHeading,createLoopDiagram(data[47]&15,(data[47]>>4)&7));mixEditor.append(editTrajWrap);
- const refreshEditorTrajectory=()=>{const live=new Uint8Array(data);fields.querySelectorAll("[data-byte]").forEach(control=>{const value=Number(control.value);if(Number.isInteger(value)&&value>=0&&value<=127)live[Number(control.dataset.byte)]=value;});const modeEl=fields.querySelector('[data-loop="mode"]');const mode=modeEl?Number(modeEl.value):(data[47]&15);const old=editTrajWrap.querySelector(".mix-trajectory");if(old)old.replaceWith(createVectorTrajectory(live,mode));const oldMix=editTrajWrap.querySelector(".mix-point-mixes");if(oldMix)oldMix.replaceWith(createPointMixSummary(live));};
+ mixEditor.append(mixEditorStages);const editTrajWrap=document.createElement("div");editTrajWrap.className="mix-trajectory-wrap";const editTrajTitle=document.createElement("div");editTrajTitle.className="mix-trajectory-title";editTrajTitle.textContent="Vector trajectory";const editLoopHeading=document.createElement("div");editLoopHeading.className="loop-diagram-heading";editLoopHeading.textContent="Note path and loop";editTrajWrap.append(createPointMixSummary(data),editLoopHeading,createLoopDiagram(data[47]&15,(data[47]>>4)&7));mixEditor.append(editTrajWrap);
+ const refreshEditorTrajectory=()=>{const live=new Uint8Array(data);fields.querySelectorAll("[data-byte]").forEach(control=>{const value=Number(control.value);if(Number.isInteger(value)&&value>=0&&value<=127)live[Number(control.dataset.byte)]=value;});const modeEl=fields.querySelector('[data-loop="mode"]');const mode=modeEl?Number(modeEl.value):(data[47]&15);const oldMix=editTrajWrap.querySelector(".mix-point-mixes");if(oldMix)oldMix.replaceWith(createPointMixSummary(live));};
  mixEditor.querySelectorAll("svg[role=slider]").forEach(pad=>{pad.addEventListener("pointerup",refreshEditorTrajectory);pad.addEventListener("keyup",refreshEditorTrajectory);});fields.addEventListener("change",e=>{if(e.target.matches("select[data-byte]"))refreshEditorTrajectory();});fields.append(mixEditor);
  const loopEditorSection=addEditorSection("Loop and repeat");loopEditorSection.classList.add("loop-editor-section");
  const loopCode=data[47]&15,repeatCode=(data[47]>>4)&7;
@@ -4783,7 +4901,7 @@ function openPresetEditor(it){
  for(let n=43;n<=46;n++)addValueControl(labels[n],n,0,Math.max(99,data[n]||0)); // mix envelope rates: 0–99
  addEditorSection("Modulation and effects");
  const packed=data[48];
- for(let n=0;n<2;n++){const shift=n*4,code=(packed>>shift)&15;const sel=addField(`LFO ${n+1} waveform`,()=>{const x=document.createElement("select");LFO_WAVE_OPTIONS.forEach(o=>x.add(new Option(o.t,String(o.v))));if(!LFO_WAVE_OPTIONS.some(o=>o.v===code))x.add(new Option(`Code ${code} (unlisted)`,String(code)));x.value=String(code);return x});sel.dataset.lfo=String(n);}
+ for(let n=0;n<2;n++){const shift=n*4,code=(packed>>shift)&VP_LFO_WAVE_MASK;const sel=addField(`LFO ${n+1} waveform`,()=>{const x=document.createElement("select");LFO_WAVE_OPTIONS.forEach(o=>x.add(new Option(o.t,String(o.v))));if(!LFO_WAVE_OPTIONS.some(o=>o.v===code))x.add(new Option(`Code ${code} (unlisted)`,String(code)));x.value=String(code);return x});sel.dataset.lfo=String(n);}
  for(let n=49;n<=54;n++)addValueControl(labels[n],n,0,99);
  // Layout: oscillator bank + vector envelope together, loop/timing, then filter and amp, modulation last.
  const ordered=[...fields.children];const findGroup=t=>ordered.find(el=>el.querySelector("h3")?.textContent===t);
@@ -4801,7 +4919,7 @@ function openPresetEditor(it){
    const paint=()=>{if(out){out.textContent=vpCoarseText(slider.value);out.dataset.noI18n=""}};
    slider.addEventListener("input",paint);paint();
    const chips=document.createElement("div");chips.className="coarse-chips";chips.dataset.noI18n="";
-   VP_COARSE_PRESETS.forEach(([st])=>{const b=document.createElement("button");b.type="button";b.className="coarse-chip";b.dataset.st=String(st);b.textContent=vpCoarseChipLabel(st);b.title=`+${st}`;b.onclick=()=>{slider.value=String(st);slider.dispatchEvent(new Event("input",{bubbles:true}))};chips.append(b)});
+   VP_COARSE_PRESETS.filter(([st])=>[0,7,12,24].includes(st)).forEach(([st])=>{const b=document.createElement("button");b.type="button";b.className="coarse-chip";b.dataset.st=String(st);b.textContent=vpCoarseChipLabel(st);b.title=`+${st}`;b.onclick=()=>{slider.value=String(st);slider.dispatchEvent(new Event("input",{bubbles:true}))};chips.append(b)});
    const mark=()=>chips.querySelectorAll(".coarse-chip").forEach(b=>b.classList.toggle("on",b.dataset.st===slider.value));
    slider.addEventListener("input",mark);mark();
    slider.closest(".edit-field")?.append(chips);
@@ -4822,13 +4940,13 @@ function openPresetEditor(it){
   });
   const loopRow=document.createElement("div");loopRow.className="mix-loop-row";
   const lm=relabel(wrapOf('[data-loop="mode"]'),"Loop mode"),lr=relabel(wrapOf('[data-loop="repeat"]'),"Repeat");
-  const loopHint=document.createElement("p");loopHint.className="mix-loop-hint";loopHint.textContent="Loop and repeat apply to the points above; the note path in the details shows the result.";
+  const loopHint=document.createElement("p");loopHint.className="mix-loop-hint";loopHint.textContent="";
   loopRow.append(lm,lr,loopHint);
   mixEditorHeading.textContent="Vector mix";
   mixEditorTitle.remove();
   mixEditorStages.after(loopRow);
   const det=document.createElement("details");det.className="mix-details";det.open=true;
-  const sum=document.createElement("summary");sum.textContent="Vector trajectory, mix at each point and note path";
+  const sum=document.createElement("summary");sum.textContent="Mix at each point and note path";
   editTrajWrap.before(det);det.append(sum,editTrajWrap);
   [lm,lr].forEach(w=>w?.querySelector("select")?.addEventListener("change",()=>{det.open=true}));
   loopEditorSection.remove();
@@ -4844,12 +4962,37 @@ function openPresetEditor(it){
   const oldMod=[...fields.querySelectorAll(":scope > .editor-group")].find(s=>s.querySelector("h3")?.textContent==="Modulation and effects");
   const mod=section("LFOs and effects","editor-mod");
   const card=(title,...kids)=>{const c=document.createElement("div");c.className="editor-mod-card";const h=document.createElement("h4");h.className="editor-subhead";h.textContent=title;c.append(h,...kids.filter(Boolean));return c};
+  const choice=(label,list,value,key,name)=>{const w=document.createElement("div");w.className="edit-field";const l=document.createElement("label");l.textContent=label;const x=document.createElement("select");x.setAttribute("aria-label",label);list.forEach(o=>x.add(new Option(o.t,String(o.v))));if(!list.some(o=>o.v===value))x.add(new Option(`Code ${value} (unlisted)`,String(value)));x.value=String(value);x.dataset[key]=name;w.append(l,x);return w};
+  // FM sits with the oscillators it connects.
+  const fm=vpGetFm(data);
+  const fmMode=choice("FM mode",VP_FM_MODES,fm.mode,"fm","mode");
+  const fmDepth=document.createElement("div");fmDepth.className="edit-field";
+  fmDepth.innerHTML='<label>FM depth</label><div class="slider-edit-row"><input type="range" min="0" max="31" step="1" data-fm="depth" aria-label="FM depth"><output class="slider-edit-value"></output></div>';
+  const depthInput=fmDepth.querySelector("input"),depthOut=fmDepth.querySelector("output");
+  depthInput.value=String(fm.depth);depthOut.textContent=depthInput.value;
+  depthInput.addEventListener("input",()=>depthOut.textContent=depthInput.value);
+  const fmHint=document.createElement("p");fmHint.className="mix-loop-hint";
+  const modeSelect=fmMode.querySelector("select");
+  const paintFm=()=>{const v=Number(modeSelect.value);fmHint.textContent=(VP_FM_MODES.find(o=>o.v===v)?.hint||"")+" The browser preview does not reproduce FM.";depthInput.disabled=v===0};
+  modeSelect.addEventListener("change",()=>{if(Number(modeSelect.value)&&Number(depthInput.value)===0){depthInput.value=String(VP_FM_DEFAULT_DEPTH);depthInput.dispatchEvent(new Event("input"))}paintFm()});
+  paintFm();
+  const fmCard=card("FM synthesis",grid("cols-3",fmMode,fmDepth),fmHint);
+  oscEditorSection.append(fmCard);
+  // The two effect knobs take the names the synth gives them for the chosen effect.
+  const fxType=choice("Effect",VP_FX_TYPES,vpGetFxType(data),"fx","type");
+  const fxSelect=fxType.querySelector("select");
+  const fxKnobs=[byteWrap(53),byteWrap(54)]; // looked up now: the cards are not in the form yet
+  const paintFxKnobs=()=>{const k=VP_FX_TYPES.find(o=>o.v===Number(fxSelect.value))?.knobs||["Rate","Amount"];fxKnobs.forEach((w,i)=>relabel(w,k[i]))};
+  fxSelect.addEventListener("change",paintFxKnobs);
   mod.append(grid("cols-3 editor-mod-grid",
    card("LFO 1 → Filter",relabel(wrapOf('[data-lfo="0"]'),"Waveform"),relabel(byteWrap(49),"Rate"),relabel(byteWrap(50),"Amount")),
    card("LFO 2 → Pitch",relabel(wrapOf('[data-lfo="1"]'),"Waveform"),relabel(byteWrap(51),"Rate"),relabel(byteWrap(52),"Amount")),
-   card("Effects",relabel(byteWrap(53),"Rate"),relabel(byteWrap(54),"Amount"))));
+   card("Effects",fxType,...fxKnobs)));
+  paintFxKnobs();
   [oldFilter,oldAmp,oldMod].forEach(s=>s?.remove());
   fields.append(oscEditorSection,mixEditor,filter,amp,mod);
+  vpDecorateEditor(fields);
+  loopRow.after(vpBuildVectorMotion(fields));
   vpPresetRandomReset();
  }
  $("presetViewer").close();$("presetEditor").showModal();
@@ -4885,8 +5028,12 @@ function collectEditedPresetData(){
  const name=$("editPresetName").value.trim();
  if(!/^[\x20-\x7E]{1,8}$/.test(name)){vpAlert("The name must contain 1 to 8 printable ASCII characters.");return null;}
  const data=new Uint8Array(editingPreset.data);
- for(const el of $("editFields").querySelectorAll("[data-byte]")){const n=Number(el.dataset.byte),v=Number(el.value);if(!Number.isInteger(v)||v<0||v>127){vpAlert("Each value must be a whole number between 0 and 127.");el.focus();return null;}data[n]=v;}
- let packed=data[48];for(const el of $("editFields").querySelectorAll("[data-lfo]")){const n=Number(el.dataset.lfo),v=Number(el.value);packed=(packed&~(15<<(n*4)))|((v&15)<<(n*4));}data[48]=packed;
+ for(const el of $("editFields").querySelectorAll("[data-byte]")){const n=Number(el.dataset.byte),v=Number(el.value);if(!Number.isInteger(v)||v<0||v>127){vpAlert("Each value must be a whole number between 0 and 127.");el.focus();return null;}data[n]=VP_COARSE_BYTES.includes(n)?(data[n]&~VP_COARSE_MASK)|(v&VP_COARSE_MASK):v;}
+ let packed=data[48];for(const el of $("editFields").querySelectorAll("[data-lfo]")){const n=Number(el.dataset.lfo),v=Number(el.value);packed=(packed&~(VP_LFO_WAVE_MASK<<(n*4)))|((v&VP_LFO_WAVE_MASK)<<(n*4));}data[48]=packed;
+ const fmMode=$("editFields").querySelector('[data-fm="mode"]'),fmDepth=$("editFields").querySelector('[data-fm="depth"]');
+ if(fmMode&&fmDepth)vpSetFm(data,Number(fmMode.value),Number(fmDepth.value));
+ const fxType=$("editFields").querySelector('[data-fx="type"]');
+ if(fxType)vpSetFxType(data,Number(fxType.value));
  const loopMode=$("editFields").querySelector('[data-loop="mode"]');
  const loopRepeat=$("editFields").querySelector('[data-loop="repeat"]');
  if(loopMode&&loopRepeat)data[47]=((Number(loopRepeat.value)&7)<<4)|(Number(loopMode.value)&15);
@@ -5808,8 +5955,8 @@ function vpRenderSetup(){
   else browser.push(item("todo",`MIDI Input: ${midiIn.name||"unnamed port"}`,"This port is not named PROVS-MINI: make sure it is the synth (“Check the synth” confirms it)."));
  }
  const keys={
-  presets:["listening",...(synth?["channel"]:[]),"receive"],
-  patterns:["listening","progLink",...(synth?["channel",...($("liveSyncSynth")?.checked?["clock"]:[])]:[]),"receive"]
+  presets:["listening",...(synth?["channel"]:[])],
+  patterns:["listening","progLink",...(synth?["channel",...($("liveSyncSynth")?.checked?["clock"]:[])]:[])]
  }[page];
  const synthItems=keys.map(k=>{
   if(k==="listening"&&vpSynthCheck.listening===true)return item("ok","SysEx Receive Listening: ON",`Verified ${vpSynthCheck.when}: the synth accepted a test write.`);
@@ -6862,7 +7009,7 @@ function vpConfirmLinkedChanges(changes){
 }
 // A pattern's 48 uninterpreted bytes (80–127) are where the synth most likely keeps its link.
 function vp2HasLinkData(p){return !!p&&Array.isArray(p.data)&&p.data.slice(80,128).some(v=>v!==0)}
-const APP_VERSION="1.10";const APP_DATE="2026-11-24";
+const APP_VERSION="1.11";const APP_DATE="2026-12-27";
 
 // About: a real dialog (title, contact link, short paragraphs) instead of a plain message.
 function vpShowAbout(){
@@ -6873,7 +7020,7 @@ function vpShowAbout(){
    <p class="vp-about-author">by <b>Fonrei</b></p>
    <p>Preset, pattern and sequencer manager for the Behringer Pro VS Mini.</p>
    <h3>Release</h3>
-   <dl class="vp-about-facts"><dt>Version</dt><dd>1.10 · 24 November 2026</dd><dt>Author</dt><dd>Fonrei</dd><dt>Tested with</dt><dd>Pro VS Mini firmware 2.0.0</dd></dl>
+   <dl class="vp-about-facts"><dt>Version</dt><dd>1.11 · 27 December 2026</dd><dt>Author</dt><dd>Fonrei</dd><dt>Tested with</dt><dd>Pro VS Mini firmware 3.0.0</dd></dl>
    <h3>Where it runs</h3>
    <p>A single web page: nothing to install. Synth transfers need Web MIDI with SysEx, so use <b>Chrome or Edge on a computer</b>: Windows 10/11, macOS, Linux or ChromeOS. Safari does not support it; Firefox only with a site permission add-on.</p>
    <p>On phones and tablets (Android, iPhone, iPad) the app works with its built-in sound engine only: the synth transfers are hidden.</p>
@@ -7972,7 +8119,7 @@ function vp2RenderEditor(){
    <div class="vp2-step-actions">
     <button type="button" class="vp2-step-play" data-play-step="${s}" title="Play Step ${String(s+1).padStart(2,"0")} only" aria-label="Play Step ${String(s+1).padStart(2,"0")}">▶</button>
     <button type="button" class="vp2-step-random vp2-step-random-pitch" data-random-pitch-step="${s}" title="Pitches only: new pitches for the notes already on this Step (empty notes and Active are kept)" aria-label="Randomize pitches of Step ${String(s+1).padStart(2,"0")}">🎲↻</button>
-    <button type="button" class="vp2-step-random" data-random-step="${s}" title="Pitches + Triggers: new notes, and which of the 4 notes play is drawn at random" aria-label="Randomize pitches and triggers of Step ${String(s+1).padStart(2,"0")}">🎲</button>
+    <button type="button" class="vp2-step-random" data-random-step="${s}" title="Pitches + Triggers: new notes, and which of the 4 notes play is drawn at random" aria-label="Randomize pitches and triggers of Step ${String(s+1).padStart(2,"0")}">↻</button>
     <button type="button" class="vp2-step-undo" data-undo-step="${s}" ${vp2StepHistory[s].length?"":"disabled"} title="${vp2StepHistory[s].length?vp2Esc(`Undo on this Step: ${vp2StepHistory[s][vp2StepHistory[s].length-1].label}`):"Nothing to undo on this Step"}" aria-label="Undo last change on Step ${String(s+1).padStart(2,"0")}">↶</button>
     <button type="button" class="vp2-step-clear" data-clear-step="${s}" title="Clear this Step" aria-label="Clear Step ${String(s+1).padStart(2,"0")}">✖</button>
    </div>
@@ -8134,7 +8281,7 @@ function vp2RenderEditor(){
    const step=Number(button.dataset.randomPitchStep),name=`Step ${String(step+1).padStart(2,"0")}`;
    vp2LabelNextEdit("Pitches only");
    const wasActive=vp2Draft[64+step];
-   if(!vp2RandomizeStep(step)){vp2LabelNextEdit(null);$("vp2-transfer-status").textContent=`${name} is empty: add a note first, or use 🎲 Pitches + Triggers.`;return}
+   if(!vp2RandomizeStep(step)){vp2LabelNextEdit(null);$("vp2-transfer-status").textContent=`${name} is empty: add a note first, or use Pitches + Triggers.`;return}
    liveSendEditedStep(step);vp2RenderEditor();
    $("vp2-transfer-status").textContent=`${name} · new pitches: ${stepNotesText(step)}${wasActive?"":" · Step switched on"}${vp2InScaleNote()} (↶ to go back).`;
   };
@@ -8668,11 +8815,13 @@ function vpPresetRandomReset(){
  document.querySelectorAll("[data-prand-scope]").forEach(c=>c.checked=!!s.scope[c.dataset.prandScope]);
  $("peRandAmount").value=s.amount;$("peRandKeepTune").checked=s.keepTune;$("peRandPlay").checked=s.play;
 }
+for(const t of ["input","change"])$("editFields").addEventListener(t,()=>$("editFields").vpPaint?.());
 function vpPresetControls(){return [...$("editFields").querySelectorAll("[data-byte],[data-lfo],[data-loop]")]}
 function vpPresetRefreshUI(){
  const F=$("editFields");
  F.querySelectorAll('input[type=range][data-byte]').forEach(r=>r.dispatchEvent(new Event("input",{bubbles:true})));
  F.querySelectorAll(".mix-editor-stage").forEach(c=>c.vpRefresh?.());
+ F.vpPaint?.();
  F.querySelectorAll('select[data-loop]').forEach(s=>s.dispatchEvent(new Event("change",{bubbles:true})));
  F.vpRefreshTrajectory?.();
 }
@@ -9056,7 +9205,7 @@ function vpShowQuickStart(){
  ul.innerHTML=`<h4>What makes Hector different</h4><ul class="qs-list">
   <li>Steps and piano roll, always in sync</li>
   <li>Vector mix with 4-axis joysticks and a trajectory view</li>
-  <li>🎲 Randomization with a dose, for presets and patterns — always undoable</li>
+  <li>Randomization with a dose, for presets and patterns — always undoable</li>
   <li>Harmony assistant: scales, chords and progressions to drag onto Steps</li>
   <li>Coarse tuning shown as intervals (fifth, octave…)</li>
   <li>Sync dots: see at a glance what matches the synth</li>
@@ -9216,5 +9365,183 @@ setPatternPreviewBpm(restoredBpm);setPatternPreviewDivision(restoredDivision);
 try{vp2SaveState()}catch(e){console.error("Could not persist v2 migration",e);vpAlert("Hector could not save its local data. Export a backup and check browser storage.")};
 vp2RenderAll();
 
+// ===== Preset editor drawings =====
+// The sliders and lists stay the source of truth: each drawing reads them and, when dragged, writes to them.
+const vpSvg=(w,h,body,label)=>`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="${label}">${body}</svg>`;
+const vpLine=points=>`<polyline class="viz-line" points="${points.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")}"/>`;
+const vpShapeCache=new Map();
+// One cycle of the browser engine's version of a wave (an approximation, see vpWaveSpectrum).
+function vpWaveShape(code){
+ if(vpShapeCache.has(code))return vpShapeCache.get(code);
+ const N=128,y=new Array(N).fill(0),name=OSC_WAVE_NAMES[code]||"";
+ if(/noise/i.test(name)){const rnd=vpRng(7);for(let i=0;i<N;i++)y[i]=rnd()*2-1}
+ else if(!/silence/i.test(name)){const {real,imag}=vpWaveSpectrum(code);for(let i=0;i<N;i++)for(let k=1;k<real.length;k++){const t=2*Math.PI*k*i/N;y[i]+=real[k]*Math.cos(t)+imag[k]*Math.sin(t)}}
+ const peak=Math.max(...y.map(Math.abs))||1,shape=y.map(v=>v/peak);
+ vpShapeCache.set(code,shape);return shape;
+}
+function vpWavePicture(code){
+ return vpSvg(127,48,vpLine(vpWaveShape(code).map((v,i)=>[i,24-v*20])),`Approximate shape of wave ${code}`);
+}
+function vpLfoPicture(code){
+ const rnd=vpRng(11),steps=Array.from({length:12},()=>rnd()*2-1),N=240;
+ const at=p=>{const f=(p*2)%1;if(code===1)return f<.5?1:-1;if(code===3)return 1-2*f;if(code===5)return 2*f-1;if(code===7)return steps[Math.floor(p*12)%12];return f<.25?4*f:f<.75?2-4*f:4*f-4};
+ return vpSvg(N,48,vpLine(Array.from({length:N+1},(_,i)=>[i,24-at(i/N*.999)*19])),"LFO shape");
+}
+// Attack, decay and release each take up to 90 units of width; the held part is fixed.
+function vpEnvPoints(a,d,s,r){
+ const x1=8+a*.9,x2=x1+d*.9,x3=x2+44,x4=x3+r*.9,top=8,base=92,ys=base-(base-top)*s/99;
+ return {start:[8,base],attack:[x1,top],decay:[x2,ys],hold:[x3,ys],release:[x4,base]};
+}
+function vpFilterGain(hz,cutoff,resonance){
+ const w=hz/cutoff,q=1.3+Math.pow(resonance/99,1.4)*12,stage=k=>1/Math.sqrt((1-w*w)**2+(w/k)**2);
+ return 20*Math.log10(stage(.54)*stage(q));
+}
+function vpFilterPicture(cut,res){
+ const fc=vpCutoffHz(cut),points=[];
+ for(let x=0;x<=300;x+=3){const hz=20*Math.pow(900,x/300),db=Math.max(-48,Math.min(26,vpFilterGain(hz,fc,res)));points.push([x,6+(26-db)/74*90])}
+ return vpSvg(300,100,vpLine(points),"Filter response (approximate)");
+}
+// Who modulates whom, as in the firmware 3.0 manual. Filled boxes are heard.
+const VP_FM_DIAGRAMS=[
+ {at:{A:[20,62],B:[80,62],C:[140,62],D:[200,62]},links:[],heard:"ABCD"},
+ {at:{A:[110,92],B:[110,62],C:[110,32],D:[110,2]},links:["DC","CB","BA"],heard:"A"},
+ {at:{B:[60,32],A:[60,70],D:[160,32],C:[160,70]},links:["BA","DC"],heard:"AC"},
+ {at:{B:[50,30],C:[110,30],D:[170,30],A:[110,75]},links:["BA","CA","DA"],heard:"A"},
+ {at:{D:[110,30],A:[50,75],B:[110,75],C:[170,75]},links:["DA","DB","DC"],heard:"ABC"},
+ {at:{B:[50,32],A:[50,72],C:[120,72],D:[190,72]},links:["BA"],heard:"ACD"}
+];
+function vpFmPicture(mode){
+ const m=VP_FM_DIAGRAMS[mode]||VP_FM_DIAGRAMS[0];
+ const links=m.links.map(([a,b])=>`<line class="viz-link" x1="${m.at[a][0]+15}" y1="${m.at[a][1]+10}" x2="${m.at[b][0]+15}" y2="${m.at[b][1]+10}"/>`).join("");
+ const boxes=Object.entries(m.at).map(([k,[x,y]])=>`<g class="viz-op${m.heard.includes(k)?" heard":""}"><rect x="${x}" y="${y}" width="30" height="20" rx="3"/><text x="${x+15}" y="${y+14}" text-anchor="middle">${k}</text></g>`).join("");
+ return `<svg viewBox="0 0 250 116" role="img" aria-label="FM routing">${links}${boxes}</svg>`;
+}
+function vpDecorateEditor(F){
+ const q=s=>F.querySelector(s),byte=n=>q(`input[data-byte="${n}"]`),num=n=>Number(byte(n)?.value)||0;
+ const set=(n,v)=>{const el=byte(n);if(!el)return;el.value=String(Math.max(Number(el.min),Math.min(Number(el.max),Math.round(v))));el.dispatchEvent(new Event("input",{bubbles:true}))};
+ const box=(cls,tag="div")=>{const e=document.createElement(tag);e.className=cls;return e};
+ const painters=[];
+ // Waveforms: a picture per oscillator; clicking it opens the list of all of them.
+ const picker=box("wave-picker");picker.hidden=true;let pickFor=null;
+ const openPicker=(select,button)=>{
+  if(!picker.hidden&&pickFor===select){picker.hidden=true;return}
+  pickFor=select;picker.hidden=false;
+  picker.replaceChildren(...[...select.options].map(o=>{const b=box("wave-choice","button");b.type="button";const code=Number(o.value);b.innerHTML=vpWavePicture(code)+`<span>${vp2Esc(o.textContent)}</span>`;if(o.value===select.value)b.setAttribute("aria-pressed","true");
+   b.onclick=()=>{select.value=o.value;select.dispatchEvent(new Event("change",{bubbles:true}));picker.hidden=true;button.focus()};return b}));
+  picker.scrollIntoView({block:"nearest"});
+ };
+ for(let o=0;o<4;o++){
+  const select=q(`select[data-byte="${o}"]`);if(!select)continue;
+  const b=box("wave-pic","button");b.type="button";b.title="Choose a waveform";b.onclick=()=>openPicker(select,b);
+  select.before(b);painters.push(()=>b.innerHTML=vpWavePicture(Number(select.value)));
+ }
+ const osc=q(".osc-editor-section .editor-group-grid");
+ if(osc){const note=box("viz-note","p");note.textContent="Wave drawings are approximations: Behringer does not publish the real shapes.";osc.after(picker,note)}
+ // Envelopes, with three points to drag. The sliders below do the same from the keyboard.
+ [[".editor-filter",[14,15,16,17]],[".editor-amp",[18,19,20,21]]].forEach(([where,[A,D,S,R]])=>{
+  const first=byte(A)?.closest(".editor-group-grid");if(!first)return;
+  const view=box("viz viz-env");first.before(view);
+  const paint=()=>{const p=vpEnvPoints(num(A),num(D),num(S),num(R));
+   view.innerHTML=`<svg viewBox="0 0 330 100" role="img" aria-label="Envelope shape">${vpLine(Object.values(p))}${["attack","decay","release"].map(k=>`<circle class="viz-handle" data-handle="${k}" cx="${p[k][0]}" cy="${p[k][1]}" r="6"/>`).join("")}</svg>`};
+  painters.push(paint);
+  let held=null;
+  view.addEventListener("pointerdown",e=>{held=e.target.dataset.handle||null;if(held){view.setPointerCapture(e.pointerId);e.preventDefault()}});
+  view.addEventListener("pointermove",e=>{if(!held)return;const svg=view.querySelector("svg"),pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()),p=vpEnvPoints(num(A),num(D),num(S),num(R));
+   if(held==="attack")set(A,(pt.x-8)/.9);
+   if(held==="decay"){set(D,(pt.x-p.attack[0])/.9);set(S,(92-pt.y)/84*99)}
+   if(held==="release")set(R,(pt.x-p.hold[0])/.9)});
+  for(const t of ["pointerup","pointercancel"])view.addEventListener(t,()=>held=null);
+ });
+ const filterRow=byte(12)?.closest(".editor-group-grid");
+ if(filterRow){const view=box("viz");filterRow.before(view);painters.push(()=>view.innerHTML=vpFilterPicture(num(12),num(13)))}
+ F.querySelectorAll("select[data-lfo]").forEach(select=>{const view=box("viz viz-lfo");select.before(view);painters.push(()=>view.innerHTML=vpLfoPicture(Number(select.value)))});
+ const fmMode=q('[data-fm="mode"]');
+ if(fmMode){const view=box("viz viz-fm");fmMode.closest(".editor-mod-card").querySelector("h4").after(view);painters.push(()=>view.innerHTML=vpFmPicture(Number(fmMode.value)))}
+ F.vpPaint=()=>painters.forEach(p=>p());
+ F.vpPaint();
+}
+// ===== Vector motion: what the joystick does while a note plays (silent) =====
+// Where a note is, `tau` seconds after it started. `held` is how long the key stays down
+// (Infinity while it is still down). Returns null once the release is over.
+function vpVectorState(d,held,tau){
+ const L=vpMixLevels(d),kf=vpMixKeyframes(d,0,Math.min(held,tau)+30),f=kf.frames,at=Math.min(tau,held);
+ let i=0;while(i<f.length-1&&f[i+1].time<=at)i++;
+ const from=f[i].idx,next=f[i+1],to=next?next.idx:from,u=next?(at-f[i].time)/(next.time-f[i].time):0;
+ let levels=L[from].map((v,n)=>v+(L[to][n]-v)*u);
+ if(tau<=held)return {levels,from,to,released:false};
+ const r=(tau-held)/kf.release;
+ if(r>=1)return null;
+ return {levels:levels.map((v,n)=>v+(L[4][n]-v)*r),from,to:4,released:true};
+}
+// The preset as it is on screen: the mix points, rates and loop of the editor's controls.
+function vpEditorMixData(F){
+ const d=new Uint8Array(editingPreset.data);
+ for(let n=23;n<=46;n++){const el=F.querySelector(`[data-byte="${n}"]`);if(el)d[n]=Number(el.value)}
+ const mode=F.querySelector('[data-loop="mode"]'),repeat=F.querySelector('[data-loop="repeat"]');
+ if(mode&&repeat)d[47]=((Number(repeat.value)&7)<<4)|(Number(mode.value)&15);
+ return d;
+}
+function vpBuildVectorMotion(F){
+ const root=document.createElement("div");root.className="vm";
+ root.innerHTML=`<div class="vm-head-row"><h4>During a note</h4>
+   <div class="vm-actions"><button type="button" data-vm="hold">Hold a key</button><button type="button" data-vm="note">2 s note</button><button type="button" data-vm="seq">Sequence</button><button type="button" data-vm="stop">Stop</button>
+   <label>Speed <select data-vm="speed"><option value="1">1×</option><option value="0.5">½×</option><option value="0.25">¼×</option></select></label></div></div>
+  <div class="vm-body"><svg class="vm-pad" viewBox="0 0 240 240" role="img" aria-label="Joystick position during the note"></svg>
+   <div class="vm-side"><div class="vm-levels">${["A","B","C","D"].map(k=>`<div class="vm-level"><span><strong>${k}</strong> <em></em></span><i><b></b></i><output>0 %</output></div>`).join("")}</div><p class="vm-phase"></p></div></div>
+  <div class="vm-timeline"><svg class="vm-time" viewBox="0 0 600 44" preserveAspectRatio="none" aria-hidden="true"></svg><div class="vm-scale" aria-hidden="true"></div></div>
+  <p class="viz-note">No sound. Rate durations are estimated.</p>`;
+ const q=s=>root.querySelector(s),pad=q(".vm-pad"),time=q(".vm-time"),scale=q(".vm-scale"),phase=q(".vm-phase");
+ const paintNames=()=>root.querySelectorAll(".vm-level em").forEach((em,i)=>{const w=F.querySelector(`select[data-byte="${i}"]`);em.textContent=w?OSC_WAVE_NAMES[Number(w.value)]||"":""});
+ const xy=levels=>{const p=vpXYFromVec(levels.map(v=>v*100));return [120+p.x*96,120-p.y*96]};
+ let notes=[],clock=0,last=0,frame=0,trail=[];
+ const scene=()=>{
+  const d=vpEditorMixData(F),pts=vpMixLevels(d).map(xy);
+  return {d,base:`<rect class="vm-frame" x="24" y="24" width="192" height="192" rx="8"/><path class="vm-axis" d="M120 24V216M24 120H216"/>`
+   +`<text x="12" y="124">A</text><text x="116" y="16">B</text><text x="222" y="124">C</text><text x="116" y="234">D</text>`
+   +`<polyline class="vm-path" points="${pts.join(" ")}"/>`
+   +pts.map((p,i)=>`<circle class="vm-point" cx="${p[0]}" cy="${p[1]}" r="4"/><text class="vm-num" x="${p[0]+6}" y="${p[1]-6}">${i}</text>`).join("")};
+ };
+ const paint=()=>{
+  const {d,base}=scene(),states=notes.filter(n=>clock>=n.on).map(n=>({n,s:vpVectorState(d,n.held,clock-n.on)})).filter(x=>x.s);
+  const lead=states[states.length-1]?.s;
+  if(lead){trail.push(xy(lead.levels));if(trail.length>60)trail.shift()}
+  pad.innerHTML=base+(trail.length>1?`<polyline class="vm-trail" points="${trail.join(" ")}"/>`:"")
+   +states.map(({s},i)=>{const [x,y]=xy(s.levels);return `<circle class="vm-dot${i===states.length-1?" lead":""}" cx="${x}" cy="${y}" r="8"/>`}).join("");
+  const levels=lead?lead.levels:[0,0,0,0];
+  root.querySelectorAll(".vm-level").forEach((row,i)=>{row.querySelector("b").style.width=`${levels[i]*100}%`;row.querySelector("output").textContent=`${Math.round(levels[i]*100)} %`});
+  phase.textContent=!lead?(notes.length?"Silence between notes.":"Press a button to watch the sound move."):lead.released?"Key released: going to point 4.":lead.from===lead.to?`Staying on point ${lead.from}.`:`Moving from point ${lead.from} to point ${lead.to}.`;
+  const length=n=>Number.isFinite(n.held)?n.held:Math.max(0,clock-n.on);
+  const end=Math.max(4,Math.ceil(Math.max(0,...notes.map(n=>n.on+length(n)),clock)));
+  const step=end<=6?0.5:end<=12?1:end<=30?2:10, label=step<1?1:step, ticks=[];
+  for(let t=0;t<=end+1e-6;t+=step)ticks.push(t);
+  const pitches=notes.map(n=>n.pitch||60),low=Math.min(...pitches,60),span=Math.max(12,Math.max(...pitches,60)-low);
+  time.innerHTML=ticks.map(t=>`<path class="vm-grid${t%label?"":" major"}" d="M${t/end*600} 0V44"/>`).join("")
+   +notes.map(n=>`<rect class="vm-note" x="${n.on/end*600}" y="${32-((n.pitch||60)-low)/span*26}" width="${Math.max(2,length(n)/end*600-1)}" height="6" rx="1"/>`).join("")
+   +`<path class="vm-head" d="M${Math.min(600,clock/end*600)} 0V44"/>`;
+  scale.innerHTML=ticks.filter(t=>!(t%label)).map(t=>`<span style="left:${t/end*100}%">${t} s</span>`).join("");
+  paintNames();
+  return states.length>0||notes.some(n=>n.on>clock);
+ };
+ const stop=()=>{cancelAnimationFrame(frame);frame=0;notes=[];trail=[];clock=0;paint()};
+ const tick=now=>{
+  if(!root.isConnected||!$("presetEditor").open){frame=0;return}
+  clock+=Math.min(.1,(now-last)/1000)*Number(q('[data-vm="speed"]').value);last=now;
+  frame=paint()?requestAnimationFrame(tick):0;
+ };
+ const play=list=>{stop();notes=list;last=performance.now();frame=requestAnimationFrame(tick)};
+ const hold=q('[data-vm="hold"]');
+ const press=()=>{if(!notes.some(n=>n.key))play([{on:0,held:Infinity,key:true}])};
+ const release=()=>{const n=notes.find(n=>n.key&&n.held===Infinity);if(n)n.held=clock};
+ hold.addEventListener("pointerdown",e=>{hold.setPointerCapture(e.pointerId);press()});
+ for(const t of ["pointerup","pointercancel"])hold.addEventListener(t,release);
+ hold.addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();if(!e.repeat)press()}});
+ hold.addEventListener("keyup",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();release()}});
+ q('[data-vm="note"]').onclick=()=>play([{on:0,held:2}]);
+ q('[data-vm="seq"]').onclick=()=>play(previewSequence().notes.map(([on,held,pitch])=>({on,held,pitch})));
+ q('[data-vm="stop"]').onclick=stop;
+ F.addEventListener("input",()=>{if(!frame&&root.isConnected)paint()});
+ paint();
+ return root;
+}
 </script>
 </body></html>

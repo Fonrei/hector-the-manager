@@ -1,6 +1,6 @@
 # Tests automatiques de Hector the Manager
 
-Ces tests ouvrent Hector dans Chrome, branchent un **faux Pro VS Mini** (`fake_synth.js`) à la place du vrai, et vérifient que les fonctions critiques marchent. Il y a 42 tests, et la suite prend environ une minute et demie. Ton vrai synthé n'est jamais touché.
+Ces tests ouvrent Hector dans Chrome, branchent un **faux Pro VS Mini** (`fake_synth.js`) à la place du vrai, et vérifient que les fonctions critiques marchent. Il y a 55 tests, et la suite prend environ une minute et demie. Ton vrai synthé n'est jamais touché.
 
 ## Installation (une seule fois)
 
@@ -23,7 +23,7 @@ Si tu préfères utiliser ton Chrome déjà installé plutôt que le Chromium de
 
 Le résultat se lit sur la dernière ligne :
 
-- `42 passed` : tout va bien.
+- `55 passed` : tout va bien.
 - `FAILED test_…` : quelque chose a cassé. Le nom du test et le message disent quoi.
 
 ## Ce qui est vérifié
