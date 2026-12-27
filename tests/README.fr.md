@@ -16,7 +16,7 @@ python3 -m playwright install chromium
 Depuis ce dossier :
 
 ```
-python3 run_tests.py ../Hector_the_Manager_v1.9.3.html
+python3 run_tests.py ../index.html
 ```
 
 Si tu préfères utiliser ton Chrome déjà installé plutôt que le Chromium de Playwright, ajoute `--chrome "/chemin/vers/chrome"`.

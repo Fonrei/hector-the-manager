@@ -2,7 +2,7 @@
 
 **A free preset, pattern and sequencer manager for the Behringer Pro VS Mini in a single web page.**
 
-No installation or accountneeded,and nothing sent to a server. Open the page in Chrome or Edge, connect your Pro VS Mini over USB, and manage its sounds and patterns from your computer.
+No installation or account needed, and nothing sent to a server. Open the page in Chrome or Edge, connect your Pro VS Mini over USB, and manage its sounds and patterns from your computer.
 
 Try it: fonrei.github.io/hector-the-manager/
 
